@@ -1,35 +1,27 @@
 import Link from "next/link";
-import { Home } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
+import { Plug } from "@lucasmarkes/hairline/react";
 
 export default function NotFound() {
-    return (
-        <div className="min-h-[calc(100vh-12rem)] flex flex-col">
-            <div className="flex-1 flex items-center justify-center p-8">
-                <div className="flex flex-col items-center text-center max-w-md relative">
-                    <h1 className="text-[200px] font-semibold font-mono bg-linear-to-b from-primary/30 to-secondary/10 text-transparent bg-clip-text absolute -top-40 left-1/2 -translate-x-1/2 mask-[linear-gradient(to_bottom,black,black_20%,transparent_80%)] tracking-tighter uppercase [-webkit-text-stroke:3px_hsl(var(--primary)/0.6)]">
-                        404
-                    </h1>
-                    <h2 className="text-4xl tracking-tight font-semibold text-foreground mb-2">
-                        Page Not Found
-                    </h2>
-                    <p className="text-muted-foreground mb-8 text-balance tracking-tight font-medium">
-                        The page you&apos;re looking for doesn&apos;t exist or may have been
-                        moved.
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <Link href="/">
-                            <Button variant="outline" className="gap-2 cursor-pointer">
-                                <Home className="h-4 w-4" />
-                                Go to Home
-                            </Button>
-                        </Link>
-                    </div>
-                </div>
-            </div>
+  return (
+    <main className="container-page grid min-h-[calc(100dvh-var(--nav-height)-8rem)] items-center gap-12 py-16 lg:grid-cols-12 lg:gap-8">
+      <div className="flex flex-col gap-6 lg:col-span-5">
+        <h1 className="text-display-s text-ink">Page not found</h1>
+        <p className="text-lead max-w-[34ch] text-ink-2">
+          <span className="measured text-cool">404</span>. The page you&apos;re
+          looking for doesn&apos;t exist or may have been moved.
+        </p>
+        <div>
+          <Link href="/" className="btn">
+            Go to home
+          </Link>
         </div>
-    );
+      </div>
+      <div className="figure-hairline overflow-hidden rounded-[10px] border border-rule bg-paper-2 p-4 lg:col-span-6 lg:col-start-7">
+        <Plug
+          intensity={0.6}
+          label="A plug on the floor that rises toward its socket and falls short"
+        />
+      </div>
+    </main>
+  );
 }
-
-

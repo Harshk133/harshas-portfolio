@@ -8,23 +8,21 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { DATA } from "@/data/resume";
-import { ChevronDown, ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Plus } from "lucide-react";
+import { Branches } from "@lucasmarkes/hairline/react";
 
 function LogoImage({ src, alt }: { src: string; alt: string }) {
   const [imageError, setImageError] = useState(false);
 
   if (!src || imageError) {
-    return (
-      <div className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border bg-muted flex-none" />
-    );
+    return <span className="size-10 flex-none" aria-hidden="true" />;
   }
 
   return (
     <img
       src={src}
       alt={alt}
-      className="size-8 md:size-10 p-1 border rounded-full shadow ring-2 ring-border overflow-hidden object-contain flex-none"
+      className="size-10 flex-none rounded-md border border-rule bg-paper object-contain p-1"
       onError={() => setImageError(true)}
     />
   );
@@ -32,56 +30,64 @@ function LogoImage({ src, alt }: { src: string; alt: string }) {
 
 export default function WorkSection() {
   return (
-    <Accordion type="single" collapsible className="w-full grid gap-6">
-      {DATA.work.map((work) => (
-        <AccordionItem
-          key={work.company}
-          value={work.company}
-          className="w-full border-b-0 grid gap-2"
+    <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-8">
+      <div className="flex flex-col gap-10 lg:col-span-7">
+        <h2 className="text-section text-ink">Work</h2>
+
+        <Accordion
+          type="single"
+          collapsible
+          className="w-full border-t border-rule"
         >
-          <AccordionTrigger className="hover:no-underline p-0 cursor-pointer transition-colors rounded-none group [&>svg]:hidden">
-            <div className="flex items-center gap-x-3 justify-between w-full text-left">
-              <div className="flex items-center gap-x-3 flex-1 min-w-0">
-                <LogoImage src={work.logoUrl} alt={work.company} />
-                <div className="flex-1 min-w-0 gap-0.5 flex flex-col">
-                  <div className="font-semibold leading-none flex items-center gap-2">
-                    {work.company}
-                    <span className="relative inline-flex items-center w-3.5 h-3.5">
-                      <ChevronRight
-                        className={cn(
-                          "absolute h-3.5 w-3.5 shrink-0 text-muted-foreground stroke-2 transition-all duration-300 ease-out",
-                          "translate-x-0 opacity-0",
-                          "group-hover:translate-x-1 group-hover:opacity-100",
-                          "group-data-[state=open]:opacity-0 group-data-[state=open]:translate-x-0"
-                        )}
-                      />
-                      <ChevronDown
-                        className={cn(
-                          "absolute h-3.5 w-3.5 shrink-0 text-muted-foreground stroke-2 transition-all duration-200",
-                          "opacity-0 rotate-0",
-                          "group-data-[state=open]:opacity-100 group-data-[state=open]:rotate-180"
-                        )}
-                      />
+          {DATA.work.map((work) => (
+            <AccordionItem
+              key={work.company}
+              value={work.company}
+              className="border-b border-rule"
+            >
+              <AccordionTrigger className="group w-full cursor-pointer py-6 hover:no-underline [&>svg]:hidden">
+                <div className="flex w-full items-start gap-4 text-left">
+                  <LogoImage src={work.logoUrl} alt="" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-lg font-medium leading-snug text-ink">
+                      {work.company}
+                    </span>
+                    <span className="text-sm text-ink-2">
+                      {work.title}, {work.location}
+                    </span>
+                    <span className="measured text-sm text-cool sm:hidden">
+                      {work.start} to {work.end ?? "Present"}
                     </span>
                   </div>
-                  <div className="font-sans text-sm text-muted-foreground">
-                    {work.title}
-                  </div>
+                  <span className="measured hidden flex-none pt-1 text-sm text-cool sm:block">
+                    {work.start} to {work.end ?? "Present"}
+                  </span>
+                  <Plus
+                    className="mt-1 size-4 flex-none text-dim transition-transform duration-(--dur-short) group-data-[state=open]:rotate-45"
+                    aria-hidden="true"
+                  />
                 </div>
-              </div>
-              <div className="flex items-center gap-1 text-xs tabular-nums text-muted-foreground text-right flex-none">
-                <span>
-                  {work.start} - {work.end ?? "Present"}
-                </span>
-              </div>
-            </div>
-          </AccordionTrigger>
-          <AccordionContent className="p-0 ml-13 text-xs sm:text-sm text-muted-foreground">
-            {work.description}
-          </AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+              </AccordionTrigger>
+              <AccordionContent className="pb-6 pl-14 pr-8 text-base leading-relaxed text-ink-2">
+                <p className="max-w-[65ch]">{work.description}</p>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
+
+      <figure className="flex flex-col gap-3 lg:col-span-5 lg:pt-4">
+        <div className="figure-hairline overflow-hidden rounded-[10px] border border-rule bg-paper-2 p-4">
+          <Branches
+            intensity={0.6}
+            label="A commit graph: a branch forks off main and merges back"
+          />
+        </div>
+        <figcaption className="text-sm text-dim max-w-[48ch]">
+          How the Google ADK work lands: a branch off main, reviewed, merged
+          back by pull request
+        </figcaption>
+      </figure>
+    </div>
   );
 }
-

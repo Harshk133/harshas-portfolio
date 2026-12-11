@@ -1,65 +1,60 @@
-/* eslint-disable @next/next/no-img-element */
-import { Badge } from "@/components/ui/badge";
-import Link from "next/link";
 import { DATA } from "@/data/resume";
-import { Timeline, TimelineItem, TimelineConnectItem } from "@/components/timeline";
 
+const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const say = (n: number) => WORDS[n] ?? String(n);
+
+/* A trail: one row per event on a hairline spine. The date is a record
+   (cool), the prize is the person's (amber). */
 export default function HackathonsSection() {
+  const events = DATA.hackathons;
+  const years = events
+    .map((event) => Number(event.dates.match(/\d{4}/)?.[0]))
+    .filter((year) => !Number.isNaN(year));
+  const firstYear = Math.min(...years);
+  const wins = events.filter((event) => "win" in event && event.win).length;
+
   return (
-    <section id="hackathons" className="overflow-hidden">
-      <div className="flex min-h-0 flex-col gap-y-8 w-full">
-        <div className="flex flex-col gap-y-4 items-center justify-center">
-          <div className="flex items-center w-full">
-            <div className="flex-1 h-px bg-linear-to-r from-transparent from-5% via-border via-95% to-transparent" />
-            <div className="border bg-primary z-10 rounded-xl px-4 py-1">
-              <span className="text-background text-sm font-medium">Hackathons</span>
-            </div>
-            <div className="flex-1 h-px bg-linear-to-l from-transparent from-5% via-border via-95% to-transparent" />
-          </div>
-          <div className="flex flex-col gap-y-3 items-center justify-center">
-            <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">I like building things</h2>
-            <p className="text-muted-foreground md:text-lg/relaxed lg:text-base/relaxed xl:text-lg/relaxed text-balance text-center">
-              During my time in university, I attended {DATA.hackathons.length}+
-              hackathons. People from around the country would come together and
-              build incredible things in 2-3 days. It was eye-opening to see the endless possibilities brought to life by a group of motivated and passionate individuals.
-            </p>
-          </div>
-        </div>
-        <Timeline>
-          {DATA.hackathons.map((hackathon) => (
-            <TimelineItem key={hackathon.title + hackathon.dates} className="w-full flex items-start justify-between gap-10">
-              <TimelineConnectItem className="flex items-start justify-center">
-                {hackathon.image ? (
-                  <img
-                    src={hackathon.image}
-                    alt={hackathon.title}
-                    className="size-10 bg-card z-10 shrink-0 overflow-hidden p-1 border rounded-full shadow ring-2 ring-border object-contain flex-none"
-                  />
-                ) : (
-                  <div className="size-10 bg-card z-10 shrink-0 overflow-hidden p-1 border rounded-full shadow ring-2 ring-border flex-none" />
-                )}
-              </TimelineConnectItem>
-              <div className="flex flex-1 flex-col justify-start gap-2 min-w-0">
-                {hackathon.dates && (
-                  <time className="text-xs text-muted-foreground">{hackathon.dates}</time>
-                )}
-                {hackathon.title && (
-                  <h3 className="font-semibold leading-none">{hackathon.title}</h3>
-                )}
-                {hackathon.location && (
-                  <p className="text-sm text-muted-foreground">{hackathon.location}</p>
-                )}
-                {hackathon.description && (
-                  <p className="text-sm text-muted-foreground leading-relaxed wrap-break-word">
-                    {hackathon.description}
-                  </p>
-                )}
-                
-              </div>
-            </TimelineItem>
-          ))}
-        </Timeline>
+    <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-8">
+      <div className="flex flex-col gap-4 lg:col-span-4">
+        <h2 className="text-section text-ink">Hackathons</h2>
+        <p className="text-lead text-ink-2">
+          {say(events.length)} competitions since {firstYear}
+          {wins > 0 && `, ${say(wins).toLowerCase()} first prize`}
+        </p>
       </div>
-    </section>
+
+      <ol className="relative lg:col-span-8">
+        {events.map((event) => (
+          <li
+            key={event.title + event.dates}
+            className="relative grid gap-x-8 gap-y-2 border-l border-rule-2 py-6 pl-6 first:pt-0 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:pl-8"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute -left-[4.5px] top-8 size-2 rounded-full border border-rule-2 bg-paper in-[li:first-child]:top-2"
+            />
+            <time className="measured pt-0.5 text-sm text-cool">
+              {event.dates}
+            </time>
+            <div className="flex min-w-0 flex-col gap-2">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 className="text-lg font-medium leading-snug text-ink">
+                  {event.title}
+                </h3>
+                {"win" in event && event.win && (
+                  <span className="chip h-6 border-transparent bg-signal-soft text-signal-text">
+                    {event.win}
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-dim">{event.location}</p>
+              <p className="max-w-[60ch] leading-relaxed text-ink-2">
+                {event.description}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

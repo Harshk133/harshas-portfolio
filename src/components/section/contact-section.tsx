@@ -1,43 +1,34 @@
 import Link from "next/link";
-import { FlickeringGrid } from "@/components/magicui/flickering-grid";
 import { DATA } from "@/data/resume";
 
+/* The close: the address set large, because writing to it is the one
+   thing this page asks for. */
 export default function ContactSection() {
   return (
-    <div className="border rounded-xl p-10 relative">
-      <div className="absolute -top-4 border bg-primary z-10 rounded-xl px-4 py-1 left-1/2 -translate-x-1/2">
-        <span className="text-background text-sm font-medium">Contact</span>
+    <div className="container-page flex flex-col gap-8">
+      <div className="flex flex-col gap-6">
+        <h2 className="text-section text-ink">Get in touch</h2>
+        <a
+          href={DATA.contact.social.email.url}
+          className="text-display-s w-fit max-w-full font-medium tracking-[-0.03em] text-ink underline decoration-rule-2 decoration-1 underline-offset-[0.18em] transition-colors duration-(--dur-micro) hover:text-signal-text hover:decoration-current"
+        >
+          {DATA.contact.email.split("@")[0]}@
+          <wbr />
+          {DATA.contact.email.split("@")[1]}
+        </a>
       </div>
-      <div className="absolute inset-0 top-0 left-0 right-0 h-1/2 rounded-xl overflow-hidden">
-        <FlickeringGrid
-          className="h-full w-full"
-          squareSize={2}
-          gridGap={2}
-          style={{
-            maskImage: "linear-gradient(to bottom, black, transparent)",
-            WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
-          }}
-        />
-      </div>
-      <div className="relative flex flex-col items-center gap-4 text-center">
-        <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">
-          Get in Touch
-        </h2>
-        <p className="mx-auto max-w-lg text-muted-foreground text-balance">
-          Want to chat? Just shoot me a dm{" "}
-          <Link
-            href={DATA.contact.social.X.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-500 hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
-          >
-            with a direct question on twitter
-          </Link>{" "}
-          and I&apos;ll respond whenever I can. I will ignore all
-          soliciting.
-        </p>
-      </div>
+      <p className="text-lead text-ink-2 max-w-[44ch]">
+        For a short question, a direct message{" "}
+        <Link
+          href={DATA.contact.social.X.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link text-ink"
+        >
+          on X
+        </Link>{" "}
+        works too. I reply when I can.
+      </p>
     </div>
   );
 }
-

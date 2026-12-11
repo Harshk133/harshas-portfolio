@@ -1,25 +1,30 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Markdown from "react-markdown";
 
-function ProjectImage({ src, alt }: { src: string; alt: string }) {
+function ProjectImage({
+  src,
+  alt,
+  className,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+}) {
   const [imageError, setImageError] = useState(false);
 
-  if (!src || imageError) {
-    return <div className="w-full h-48 bg-muted" />;
-  }
+  if (!src || imageError) return null;
 
   return (
     <img
       src={src}
       alt={alt}
-      className="w-full h-48 object-cover"
+      loading="lazy"
+      className={cn("h-full w-full object-cover object-top", className)}
       onError={() => setImageError(true)}
     />
   );
@@ -39,6 +44,12 @@ interface Props {
     type: string;
     href: string;
   }[];
+  /** a hairline figure that explains the project when there is no screenshot */
+  figure?: ReactNode;
+  /** the lead project: a wide strip screenshot shown at its own ratio */
+  lead?: boolean;
+  /** spans the full row: picture on the left, text on the right */
+  wide?: boolean;
   className?: string;
 }
 
@@ -48,96 +59,129 @@ export function ProjectCard({
   description,
   dates,
   tags,
-  link,
   image,
   video,
   links,
+  figure,
+  lead,
+  wide,
   className,
 }: Props) {
+  const hasLink = Boolean(href && href !== "#");
+
+  const media = video ? (
+    <video
+      src={video}
+      autoPlay
+      loop
+      muted
+      playsInline
+      className="h-full w-full object-cover"
+    />
+  ) : image ? (
+    <ProjectImage src={image} alt={`${title}, screenshot`} />
+  ) : figure ? (
+    <div className="figure-hairline flex h-full items-center justify-center">
+      <div className="h-full aspect-5/4 max-w-full">{figure}</div>
+    </div>
+  ) : null;
+
   return (
-    <div
+    <article
       className={cn(
-        "flex flex-col h-full border border-border rounded-xl overflow-hidden hover:ring-2 cursor-pointer hover:ring-muted transition-all duration-200",
+        "flex h-full flex-col overflow-hidden rounded-[10px] border border-rule bg-paper-2",
+        wide && "md:flex-row",
         className
       )}
     >
-      <div className="relative shrink-0">
-        <Link
-          href={href || "#"}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block"
-        >
-          {video ? (
-            <video
-              src={video}
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="w-full h-48 object-cover"
-            />
-          ) : image ? (
-            <ProjectImage src={image} alt={title} />
-          ) : (
-            <div className="w-full h-48 bg-muted" />
+      {media && (
+        <div
+          className={cn(
+            "relative shrink-0 overflow-hidden border-b border-rule bg-paper-3",
+            lead ? "aspect-1300/220" : "aspect-2/1",
+            wide && "md:w-1/2 md:border-b-0 md:border-r md:aspect-auto md:min-h-80"
           )}
-        </Link>
-        {links && links.length > 0 && (
-          <div className="absolute top-2 right-2 flex flex-wrap gap-2">
-            {links.map((link, idx) => (
+        >
+          {hasLink && !figure ? (
+            <Link
+              href={href!}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="block h-full"
+            >
+              {media}
+            </Link>
+          ) : (
+            media
+          )}
+        </div>
+      )}
+
+      <div
+        className={cn(
+          "flex flex-1 flex-col gap-4 p-6 sm:p-8",
+          lead && "lg:grid lg:grid-cols-12 lg:gap-x-8 lg:gap-y-4"
+        )}
+      >
+        <div className={cn("flex flex-col gap-1", lead && "lg:col-span-4")}>
+          <h3 className="text-title text-ink">
+            {hasLink ? (
               <Link
-                href={link.href}
-                key={idx}
+                href={href!}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
+                className="transition-colors duration-(--dur-micro) hover:text-signal-text"
               >
-                <Badge
-                  className="flex items-center gap-1.5 text-xs bg-black text-white hover:bg-black/90"
-                  variant="default"
+                {title}
+              </Link>
+            ) : (
+              title
+            )}
+          </h3>
+          <time className="measured text-sm text-cool">{dates}</time>
+        </div>
+
+        <div
+          className={cn(
+            "flex flex-1 flex-col gap-4",
+            lead && "lg:col-span-8"
+          )}
+        >
+          <div className="max-w-[65ch] text-ink-2 leading-relaxed [&_p]:m-0">
+            <Markdown>{description}</Markdown>
+          </div>
+
+          {tags && tags.length > 0 && (
+            <ul
+              aria-label="Built with"
+              className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-dim"
+            >
+              {tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+          )}
+
+          {links && links.length > 0 && (
+            <div className="mt-auto flex flex-wrap gap-2 pt-2">
+              {links.map((link) => (
+                <Link
+                  key={link.href + link.type}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm [&_svg]:size-3.5"
                 >
                   {link.icon}
                   {link.type}
-                </Badge>
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-      <div className="p-6 flex flex-col gap-3 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-col gap-1">
-            <h3 className="font-semibold">{title}</h3>
-            <time className="text-xs text-muted-foreground">{dates}</time>
-          </div>
-          <Link
-            href={href || "#"}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm"
-            aria-label={`Open ${title}`}
-          >
-            <ArrowUpRight className="h-4 w-4" aria-hidden />
-          </Link>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="text-xs flex-1 prose max-w-full text-pretty font-sans leading-relaxed text-muted-foreground dark:prose-invert">
-          <Markdown>{description}</Markdown>
-        </div>
-        {tags && tags.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-auto">
-            {tags.map((tag) => (
-              <Badge
-                key={tag}
-                className="text-[11px] font-medium border border-border h-6 w-fit px-2"
-                variant="outline"
-              >
-                {tag}
-              </Badge>
-            ))}
-          </div>
-        )}
       </div>
-    </div>
+    </article>
   );
 }

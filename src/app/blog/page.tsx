@@ -1,9 +1,8 @@
-import BlurFade from "@/components/magicui/blur-fade";
 import { allPosts } from "content-collections";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { paginate, normalizePage } from "@/lib/pagination";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -20,7 +19,6 @@ export const metadata: Metadata = {
 };
 
 const PAGE_SIZE = 5;
-const BLUR_FADE_DELAY = 0.04;
 
 export default async function BlogPage({
   searchParams,
@@ -45,97 +43,104 @@ export default async function BlogPage({
   });
 
   return (
-    <section id="blog">
-      <BlurFade delay={BLUR_FADE_DELAY}>
-        <h1 className="text-2xl font-semibold tracking-tight mb-2">Blog <span className="ml-1 bg-card border border-border rounded-md px-2 py-1 text-muted-foreground text-sm">{sortedPosts.length} posts</span></h1>
-        <p className="text-sm text-muted-foreground mb-8">
-          My thoughts on software development, life, and more.
-        </p>
-      </BlurFade>
+    <main className="container-page py-16 sm:py-24">
+      <section id="blog" className="mx-auto max-w-4xl">
+        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-rule pb-8">
+          <div className="flex flex-col gap-3">
+            <h1 className="text-display-s text-ink">Blog</h1>
+            <p className="text-lead text-ink-2">
+              My thoughts on software development, life, and more
+            </p>
+          </div>
+          <p className="measured text-sm text-dim">
+            {sortedPosts.length} posts
+          </p>
+        </div>
 
-      {paginatedPosts.length > 0 ? (
-        <>
-          <BlurFade delay={BLUR_FADE_DELAY * 2}>
-            <div className="flex flex-col gap-5">
+        {paginatedPosts.length > 0 ? (
+          <>
+            <ol className="flex flex-col">
               {paginatedPosts.map((post, id) => {
                 const slug = post._meta.path.replace(/\.mdx$/, "");
                 const indexNumber = (pagination.page - 1) * PAGE_SIZE + id + 1;
                 return (
-                  <BlurFade delay={BLUR_FADE_DELAY * 3 + id * 0.05} key={slug}>
+                  <li key={slug} className="border-b border-rule">
                     <Link
-                      className="flex items-start gap-x-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="group grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 py-6 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:items-baseline sm:py-8"
                       href={`/blog/${slug}`}
                     >
-                      <span className="text-xs font-mono tabular-nums font-medium mt-[5px]">
-                        {String(indexNumber).padStart(2, "0")}.
+                      <span className="measured text-sm text-dim">
+                        {String(indexNumber).padStart(2, "0")}
                       </span>
-                      <div className="flex flex-col gap-y-2 flex-1">
-                        <p className="tracking-tight text-lg font-medium">
-                          <span className="group-hover:text-foreground transition-colors">
-                            {post.title}
-                            <ChevronRight
-                              className="ml-1 inline-block size-4 stroke-3 text-muted-foreground opacity-0 -translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
-                              aria-hidden
-                            />
-                          </span>
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {post.publishedAt}
-                        </p>
-                      </div>
+                      <span className="flex min-w-0 flex-col gap-2">
+                        <span className="text-title font-medium leading-snug tracking-[-0.015em] text-ink transition-colors duration-(--dur-micro) group-hover:text-signal-text">
+                          {post.title}
+                        </span>
+                        <span className="max-w-[60ch] text-ink-2">
+                          {post.summary}
+                        </span>
+                      </span>
+                      <time className="measured col-start-2 text-sm text-cool sm:col-start-3">
+                        {post.publishedAt}
+                      </time>
                     </Link>
-                  </BlurFade>
+                  </li>
                 );
               })}
-            </div>
-          </BlurFade>
+            </ol>
 
-          {/* Pagination Controls */}
-          {pagination.totalPages > 1 && (
-            <BlurFade delay={BLUR_FADE_DELAY * 4}>
-              <div className="flex gap-3 flex-row items-center justify-between mt-8">
-                <div className="text-sm text-muted-foreground">
+            {/* Pagination Controls */}
+            {pagination.totalPages > 1 && (
+              <nav
+                aria-label="Pages"
+                className="mt-10 flex flex-row items-center justify-between gap-3"
+              >
+                <p className="measured text-sm text-dim">
                   Page {pagination.page} of {pagination.totalPages}
-                </div>
-                <div className="flex gap-2 sm:justify-end">
+                </p>
+                <div className="flex gap-2">
                   {pagination.hasPreviousPage ? (
                     <Link
                       href={`/blog?page=${pagination.page - 1}`}
-                      className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="btn btn-sm"
                     >
+                      <ChevronLeft className="size-4" aria-hidden />
                       Previous
                     </Link>
                   ) : (
-                    <span className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg opacity-50 cursor-not-allowed">
+                    <span
+                      aria-disabled="true"
+                      className="btn btn-sm cursor-not-allowed opacity-50"
+                    >
+                      <ChevronLeft className="size-4" aria-hidden />
                       Previous
                     </span>
                   )}
                   {pagination.hasNextPage ? (
                     <Link
                       href={`/blog?page=${pagination.page + 1}`}
-                      className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg hover:bg-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                      className="btn btn-sm"
                     >
                       Next
+                      <ChevronRight className="size-4" aria-hidden />
                     </Link>
                   ) : (
-                    <span className="h-8 w-fit px-2 flex items-center justify-center text-sm border border-border rounded-lg opacity-50 cursor-not-allowed">
+                    <span
+                      aria-disabled="true"
+                      className="btn btn-sm cursor-not-allowed opacity-50"
+                    >
                       Next
+                      <ChevronRight className="size-4" aria-hidden />
                     </span>
                   )}
                 </div>
-              </div>
-            </BlurFade>
-          )}
-        </>
-      ) : (
-        <BlurFade delay={BLUR_FADE_DELAY * 2}>
-          <div className="flex flex-col items-center justify-center py-12 px-4 border border-border rounded-xl">
-            <p className="text-muted-foreground text-center">
-              No blog posts yet. Check back soon!
-            </p>
-          </div>
-        </BlurFade>
-      )}
-    </section>
+              </nav>
+            )}
+          </>
+        ) : (
+          <p className="py-16 text-ink-2">No posts yet</p>
+        )}
+      </section>
+    </main>
   );
 }

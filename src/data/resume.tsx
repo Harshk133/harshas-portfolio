@@ -21,7 +21,7 @@ export const DATA = {
     "https://www.google.com/maps/search/?api=1&query=Latur%2C%20Maharashtra%2C%20India",
 
   description:
-    "Computer Science Engineering student building AI-powered software, full-stack applications, and developer tools.",
+    "Computer Science Engineering student building AI software, full-stack applications and developer tools.",
 
   summary:
     "I'm a Computer Science Engineering student passionate about Artificial Intelligence, Full-Stack Development, and developer tools. I enjoy turning real-world problems into practical software using LLMs, RAG, FastAPI, Next.js, and modern AI APIs. I've contributed to open-source projects, built AI-powered applications, participated in hackathons, and regularly experiment with new ideas across software engineering and AI.",

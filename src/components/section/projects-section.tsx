@@ -1,59 +1,75 @@
-import BlurFade from "@/components/magicui/blur-fade";
 import { ProjectCard } from "@/components/project-card";
 import { DATA } from "@/data/resume";
+import { Query, Relay } from "@lucasmarkes/hairline/react";
+import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 
-const BLUR_FADE_DELAY = 0.04;
+/* Figures for the projects that have no screenshot. Each one draws the
+   project's idea, not a decoration. */
+const FIGURES: Record<string, ReactNode> = {
+  "Google ADK WhatsApp Connector": (
+    <Relay
+      intensity={0.6}
+      label="A hub routing a message hop by hop to one agent"
+    />
+  ),
+  SwasthyaAI: (
+    <Query intensity={0.6} label="A question mark that turns toward the pointer" />
+  ),
+};
+
+/* The ADK connector's listed image is the Google logo, not a screenshot
+   of the project, so its figure is shown instead. */
+const FIGURE_OVER_IMAGE = new Set(["Google ADK WhatsApp Connector"]);
 
 export default function ProjectsSection() {
-    return (
-        <section id="projects">
-            <div className="flex min-h-0 flex-col gap-y-8">
-                <div className="flex flex-col gap-y-4 items-center justify-center">
-                    <div className="flex items-center w-full">
-                        <div
-                            className="flex-1 h-px bg-linear-to-r from-transparent from-5% via-border via-95% to-transparent"
+  const [lead, ...rest] = DATA.projects;
+  const oddCount = rest.length % 2 === 1;
 
-                        />
-                        <div className="border bg-primary z-10 rounded-xl px-4 py-1">
-                            <span className="text-background text-sm font-medium">My Projects</span>
-                        </div>
-                        <div
-                            className="flex-1 h-px bg-linear-to-l from-transparent from-5% via-border via-95% to-transparent"
+  return (
+    <div className="container-page flex flex-col gap-12">
+      <div className="grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-8">
+        <h2 className="text-section text-ink lg:col-span-5">Projects</h2>
+        <p className="text-lead text-ink-2 lg:col-span-6 lg:col-start-7">
+          Things I have built, each with a link to its source or
+          a running version
+        </p>
+      </div>
 
-                        />
-                    </div>
-                    <div className="flex flex-col gap-y-3 items-center justify-center">
-                        <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Check out my latest work</h2>
-                        <p className="text-muted-foreground md:text-lg/relaxed lg:text-base/relaxed xl:text-lg/relaxed text-balance text-center">
-                            I&apos;ve worked on a variety of projects, from simple
-                            websites to complex web applications. Here are a few of my
-                            favorites.
-                        </p>
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-[800px] mx-auto auto-rows-fr">
-                    {DATA.projects.map((project, id) => (
-                        <BlurFade
-                            key={project.title}
-                            delay={BLUR_FADE_DELAY * 12 + id * 0.05}
-                            className="h-full"
-                        >
-                            <ProjectCard
-                                href={project.href}
-                                key={project.title}
-                                title={project.title}
-                                description={project.description}
-                                dates={project.dates}
-                                tags={project.technologies}
-                                image={project.image}
-                                video={project.video}
-                                links={project.links}
-                            />
-                        </BlurFade>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
+      <ProjectCard
+        lead
+        href={lead.href}
+        title={lead.title}
+        description={lead.description}
+        dates={lead.dates}
+        tags={lead.technologies}
+        image={lead.image}
+        video={lead.video}
+        links={lead.links}
+      />
+
+      <div className="grid gap-6 md:grid-cols-[repeat(2,minmax(0,1fr))] md:gap-8">
+        {rest.map((project, index) => {
+          const useFigure = FIGURE_OVER_IMAGE.has(project.title) || !project.image;
+          const isLastOdd = oddCount && index === rest.length - 1;
+          return (
+            <ProjectCard
+              key={project.title}
+              className={cn(isLastOdd && "md:col-span-2")}
+              wide={isLastOdd}
+              href={project.href}
+              title={project.title}
+              description={project.description}
+              dates={project.dates}
+              tags={project.technologies}
+              image={useFigure ? "" : project.image}
+              video={project.video}
+              links={project.links}
+              figure={useFigure ? FIGURES[project.title] : undefined}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
 }
-
